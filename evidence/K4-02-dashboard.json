@@ -1,0 +1,76 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_WORKSHOP_PROMETHEUS",
+      "label": "Workshop Prometheus",
+      "type": "datasource",
+      "pluginId": "prometheus",
+      "pluginName": "Prometheus"
+    }
+  ],
+  "dashboard": {
+    "id": null,
+    "uid": "workshop-requests",
+    "title": "Workshop requests",
+    "schemaVersion": 39,
+    "version": 1,
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "type": "timeseries",
+        "title": "Web HTTP 200",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "workshop-prometheus"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "devops_http_requests_total{role=\"web\",status=\"200\"}"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "short"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "id": 2,
+        "type": "timeseries",
+        "title": "Web HTTP 200 rate",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "workshop-prometheus"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "rate(devops_http_requests_total{role=\"web\",status=\"200\"}[1m])"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 0
+        }
+      }
+    ]
+  },
+  "overwrite": true
+}
