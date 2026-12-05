@@ -1,0 +1,29 @@
+docker build -f docker/bootstrap.Dockerfile -t devops-course:base lab
+docker compose -f compose.student.yaml up -d
+docker compose -f compose.student.yaml ps
+# браузер: http://localhost:8080 — отправить заявку, записать id + время
+docker compose -f compose.student.yaml logs --tail=30 web api
+curl -i http://localhost:8080/health
+curl -i http://localhost:8080/api/requests
+
+# --- K4-02 ---
+docker compose -f compose.student.yaml --profile monitoring up -d
+# 9090/targets → обе цели UP; запрос up{job="workshop"}
+# Grafana 3000 → дашборд → Workshop Prometheus → counters → rate
+# несколько «Обновить список» → подождать 30–60 с → экспорт JSON
+
+# --- K4-03 ---
+docker build -f docker/ansible.Dockerfile -t devops-course-ansible:base .
+docker compose -f compose.student.yaml run --rm ansible demo.yml      # 2x → changed=0
+docker compose -f compose.student.yaml run --rm ansible banner.yml    # 2x → changed=0
+curl http://localhost:8080/api/banner
+# правите workshop_message → banner.yml снова → changed=1, новый текст в /api/banner
+
+# --- K4-04 ---
+docker compose -f compose.student.yaml stop api
+curl -i http://localhost:8080/api/requests              # ожидается HTTP 503
+# Prometheus: up{job="workshop",instance="api:8000"} == 0
+#            devops_http_requests_total{role="web",status="503"} растёт
+docker compose -f compose.student.yaml logs --tail=30 web   # upstream_unavailable
+docker compose -f compose.student.yaml start api
+# дождаться UP → открыть старую заявку → создать новую
